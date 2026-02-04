@@ -9,38 +9,51 @@ class HistoryStore {
 	searchResults = $state<Array<ConversationSummary & { matchContext: string }>>([]);
 	isLoading = $state(false);
 	isSearching = $state(false);
+	projectsLoading = $state(false);
+	conversationsLoading = $state(false);
+	conversationLoading = $state(false);
+
+	private updateLoading() {
+		this.isLoading = this.projectsLoading || this.conversationsLoading || this.conversationLoading;
+	}
 
 	async loadProjects() {
-		this.isLoading = true;
+		this.projectsLoading = true;
+		this.updateLoading();
 		try {
 			const res = await fetch('/api/projects');
 			this.projects = await res.json();
 		} finally {
-			this.isLoading = false;
+			this.projectsLoading = false;
+			this.updateLoading();
 		}
 	}
 
 	async selectProject(project: Project) {
 		this.selectedProject = project;
 		this.selectedConversation = null;
-		this.isLoading = true;
+		this.conversationsLoading = true;
+		this.updateLoading();
 		try {
 			const res = await fetch(`/api/projects/${project.id}/conversations`);
 			this.conversations = await res.json();
 		} finally {
-			this.isLoading = false;
+			this.conversationsLoading = false;
+			this.updateLoading();
 		}
 	}
 
 	async selectConversation(conv: ConversationSummary) {
-		this.isLoading = true;
+		this.conversationLoading = true;
+		this.updateLoading();
 		try {
 			const res = await fetch(
 				`/api/projects/${conv.projectId}/conversations/${conv.id}`
 			);
 			this.selectedConversation = await res.json();
 		} finally {
-			this.isLoading = false;
+			this.conversationLoading = false;
+			this.updateLoading();
 		}
 	}
 

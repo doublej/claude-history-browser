@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { store } from '$lib/stores.svelte';
 	import type { Message, ToolCall, ToolResult } from '$lib/types';
-	import Badge from '$lib/components/ui/badge/badge.svelte';
 
 	let expandedTools = $state<Set<number>>(new Set());
 
@@ -56,80 +55,77 @@
 	}
 </script>
 
-<main class="flex-1 flex flex-col overflow-hidden bg-background">
-	{#if store.selectedConversation}
-		<div class="px-6 py-3 border-b border-border shrink-0">
-			<div class="flex items-center justify-between mb-1">
-				<div class="flex items-center gap-2 text-xs">
+<main class="flex-1 flex flex-col h-full overflow-hidden">
+	{#if store.conversationLoading}
+		<div class="flex-1 flex items-center justify-center">
+			<div class="flex flex-col items-center gap-2">
+				<div class="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+				<div class="text-sm text-muted-foreground">Loading conversation messages...</div>
+			</div>
+		</div>
+	{:else if store.selectedConversation}
+		<div class="px-8 py-6 shrink-0">
+			<div class="flex items-center justify-between mb-2">
+				<div class="flex items-center gap-3 text-sm">
 					<span class="font-medium">{store.selectedProject?.name || 'Unknown'}</span>
 					<span class="text-muted-foreground">/</span>
-					<span class="text-muted-foreground">{store.selectedConversation.id.slice(0, 8)}</span>
+					<span class="text-muted-foreground font-mono text-xs">{store.selectedConversation.id.slice(0, 8)}</span>
 				</div>
-				<div class="flex items-center gap-3 text-[10px] text-muted-foreground">
+				<div class="flex items-center gap-4 text-xs text-muted-foreground">
 					<span>{store.selectedConversation.messages.length} messages</span>
 					{#if store.selectedConversation.cwd}
-						<span class="max-w-60 truncate">{store.selectedConversation.cwd}</span>
+						<span class="max-w-60 truncate font-mono text-[10px]">{store.selectedConversation.cwd}</span>
 					{/if}
 				</div>
 			</div>
 			{#if store.selectedConversation.summaries.length > 0}
-				<p class="text-xs text-muted-foreground leading-relaxed">
+				<p class="text-sm text-muted-foreground leading-relaxed max-w-3xl">
 					{store.selectedConversation.summaries[0]}
 				</p>
 			{/if}
 		</div>
 
-		<div class="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+		<div class="flex-1 overflow-y-auto px-8 pb-8 space-y-4">
 			{#each store.selectedConversation.messages as message, i}
 				<div
-					class="rounded-lg border"
-					class:border-user-border={message.type === 'user'}
-					class:bg-user-bg={message.type === 'user'}
-					class:border-assistant-border={message.type === 'assistant'}
-					class:bg-assistant-bg={message.type === 'assistant'}
+					class="rounded-2xl border {message.type === 'user' ? 'bg-user-bg/50' : 'bg-card shadow-sm'}"
 				>
-					<!-- Message header -->
-					<div class="flex items-center justify-between px-4 py-2">
-						<div class="flex items-center gap-2">
-							<span class="text-[10px] font-semibold uppercase tracking-wider"
-								class:text-user-border={message.type === 'user'}
-								class:text-muted-foreground={message.type === 'assistant'}
-							>
+					<div class="flex items-center justify-between px-6 py-4">
+						<div class="flex items-center gap-3">
+							<span class="text-xs font-semibold uppercase tracking-wider {message.type === 'user' ? 'text-primary' : 'text-muted-foreground'}">
 								{message.type === 'user' ? 'You' : 'Claude'}
 							</span>
 							{#if message.model}
-								<Badge variant="outline" class="text-[9px] py-0 h-4">
+								<span class="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
 									{getModelBadge(message.model)}
-								</Badge>
+								</span>
 							{/if}
 						</div>
-						<div class="flex items-center gap-3 text-[10px] text-muted-foreground">
+						<div class="flex items-center gap-4 text-xs text-muted-foreground">
 							<span>{formatTimestamp(message.timestamp)}</span>
 							{#if message.tokenUsage}
-								<span class="tabular-nums">
-									{message.tokenUsage.input}in / {message.tokenUsage.output}out
+								<span class="font-mono text-[10px]">
+									{message.tokenUsage.input} → {message.tokenUsage.output}
 								</span>
 							{/if}
 						</div>
 					</div>
 
-					<!-- Message content -->
 					{#if message.content}
-						<div class="px-4 pb-3 text-[13px] leading-relaxed break-words message-content">
+						<div class="px-6 pb-4 text-sm leading-relaxed break-words message-content">
 							{@html formatContent(message.content)}
 						</div>
 					{/if}
 
-					<!-- Collapsible tool activity -->
 					{#if hasToolActivity(message)}
-						<div class="border-t" class:border-user-border={message.type === 'user'} class:border-assistant-border={message.type === 'assistant'}>
+						<div class="border-t border-border/50">
 							<button
-								class="flex items-center gap-2 w-full px-4 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+								class="flex items-center gap-2 w-full px-6 py-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
 								onclick={() => toggleTools(i)}
 							>
 								<svg
-									xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-									class="transition-transform duration-150"
+									xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+									class="transition-transform duration-200"
 									class:rotate-90={expandedTools.has(i)}
 								>
 									<path d="m9 18 6-6-6-6"/>
@@ -138,16 +134,16 @@
 							</button>
 
 							{#if expandedTools.has(i)}
-								<div class="px-4 pb-3 space-y-2">
+								<div class="px-6 pb-6 space-y-4">
 									{#if message.toolCalls?.length}
 										{#each message.toolCalls as tool}
-											<div class="rounded-md border border-tool-border bg-tool-bg">
-												<div class="flex items-center gap-2 px-3 py-1.5 border-b border-tool-border">
-													<span class="text-[10px] font-semibold text-tool-border">{tool.name}</span>
-													<span class="ml-auto text-[9px] text-muted-foreground">{tool.id.slice(-8)}</span>
+											<div class="rounded-xl bg-muted/50 border border-border/50 overflow-hidden">
+												<div class="flex items-center gap-2 px-4 py-3 bg-muted/80">
+													<span class="text-xs font-semibold text-primary">{tool.name}</span>
+													<span class="ml-auto text-[10px] text-muted-foreground font-mono">{tool.id.slice(-8)}</span>
 												</div>
 												{#if Object.keys(tool.input).length > 0}
-													<pre class="m-0 px-3 py-2 text-[11px] text-muted-foreground bg-transparent border-none whitespace-pre-wrap break-all max-h-60 overflow-y-auto rounded-none">{formatToolInput(tool.input)}</pre>
+													<pre class="m-0 px-4 py-3 text-xs text-muted-foreground bg-transparent border-none whitespace-pre-wrap break-all max-h-60 overflow-y-auto">{formatToolInput(tool.input)}</pre>
 												{/if}
 											</div>
 										{/each}
@@ -156,26 +152,16 @@
 									{#if message.toolResults?.length}
 										{#each message.toolResults as result}
 											<div
-												class="rounded-md border"
-												class:border-tool-result-border={!result.isError}
-												class:bg-tool-result-bg={!result.isError}
-												class:border-error-border={result.isError}
-												class:bg-error-bg={result.isError}
+												class="rounded-xl overflow-hidden {result.isError ? 'bg-error-bg/50 border border-error-border/30' : 'bg-tool-result-bg/50 border border-tool-result-border/30'}"
 											>
-												<div class="flex items-center gap-2 px-3 py-1.5 border-b"
-													class:border-tool-result-border={!result.isError}
-													class:border-error-border={result.isError}
-												>
-													<span class="text-[10px] font-semibold"
-														class:text-tool-result-border={!result.isError}
-														class:text-error-border={result.isError}
-													>
+												<div class="flex items-center gap-2 px-4 py-3 {result.isError ? 'bg-error-bg' : 'bg-tool-result-bg'}">
+													<span class="text-xs font-semibold {result.isError ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'}">
 														{result.isError ? 'Error' : 'Result'}
 													</span>
-													<span class="ml-auto text-[9px] text-muted-foreground">{result.toolUseId.slice(-8)}</span>
+													<span class="ml-auto text-[10px] text-muted-foreground font-mono">{result.toolUseId.slice(-8)}</span>
 												</div>
 												{#if result.content}
-													<pre class="m-0 px-3 py-2 text-[11px] text-muted-foreground bg-transparent border-none whitespace-pre-wrap break-all max-h-60 overflow-y-auto rounded-none">{result.content}</pre>
+													<pre class="m-0 px-4 py-3 text-xs text-muted-foreground bg-transparent border-none whitespace-pre-wrap break-all max-h-60 overflow-y-auto">{result.content}</pre>
 												{/if}
 											</div>
 										{/each}
@@ -187,31 +173,36 @@
 				</div>
 			{/each}
 
-			<div class="flex items-center gap-4 pt-6 pb-4">
-				<div class="flex-1 h-px bg-border"></div>
-				<span class="text-[10px] text-muted-foreground">End of session</span>
-				<div class="flex-1 h-px bg-border"></div>
+			<div class="flex items-center gap-6 pt-8 pb-4">
+				<div class="flex-1 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
+				<span class="text-[10px] text-muted-foreground uppercase tracking-wider">End of session</span>
+				<div class="flex-1 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
 			</div>
 		</div>
 	{:else}
 		<div class="flex-1 flex items-center justify-center">
 			<div class="text-center max-w-sm">
-				<h2 class="text-lg font-semibold mb-2">Claude History</h2>
-				<p class="text-xs text-muted-foreground leading-relaxed mb-6">
-					Select a project and conversation to view the full message thread.
+				<div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-muted flex items-center justify-center">
+					<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground">
+						<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+					</svg>
+				</div>
+				<h2 class="text-xl font-semibold mb-2">Claude History</h2>
+				<p class="text-sm text-muted-foreground leading-relaxed mb-8">
+					Select a project and conversation to view your complete message thread.
 				</p>
-				<div class="space-y-2 text-xs text-muted-foreground text-left mx-auto w-fit">
+				<div class="space-y-3 text-sm text-muted-foreground text-left mx-auto w-fit">
 					<div class="flex items-center gap-3">
-						<span class="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-medium">1</span>
+						<span class="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-medium">1</span>
 						<span>Pick a project from the sidebar</span>
 					</div>
 					<div class="flex items-center gap-3">
-						<span class="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-medium">2</span>
+						<span class="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-medium">2</span>
 						<span>Select a conversation to view</span>
 					</div>
 					<div class="flex items-center gap-3">
-						<span class="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-medium">3</span>
-						<span>Use search for global lookup</span>
+						<span class="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-medium">3</span>
+						<span>Search across all conversations</span>
 					</div>
 				</div>
 			</div>

@@ -1,8 +1,25 @@
 {
 	"name": "claude-history-browser",
-	"private": true,
-	"version": "0.0.1",
+	"version": "1.0.0",
+	"description": "A modern web interface for browsing and analyzing Claude Code conversation history",
 	"type": "module",
+	"author": "JJ",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/yourusername/claude-history-browser.git"
+	},
+	"keywords": [
+		"claude",
+		"claude-code",
+		"conversation",
+		"history",
+		"browser",
+		"token",
+		"analytics",
+		"svelte",
+		"sveltekit"
+	],
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -27,6 +44,7 @@
 		"vite": "^7.2.2"
 	},
 	"dependencies": {
+		"chart.js": "^4.5.1",
 		"clsx": "^2.1.1",
 		"tailwind-merge": "^3.4.0"
 	}

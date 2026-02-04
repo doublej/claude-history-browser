@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { store } from '$lib/stores.svelte';
 	import type { Project } from '$lib/types';
+	import ProjectActions from './ProjectActions.svelte';
 
 	let collapsed = $state(false);
 
@@ -10,9 +11,9 @@
 		const diff = now.getTime() - d.getTime();
 		const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-		if (days === 0) return 'today';
-		if (days === 1) return 'yesterday';
-		if (days < 7) return `${days}d ago`;
+		if (days === 0) return 'Today';
+		if (days === 1) return 'Yesterday';
+		if (days < 7) return `${days} days ago`;
 		return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 	}
 
@@ -21,77 +22,69 @@
 	}
 
 	function getProjectIcon(name: string): string {
-		if (name.includes('mcp')) return '&#9889;';
-		if (name.includes('web') || name.includes('frontend')) return '&#127760;';
-		if (name.includes('python')) return '&#128013;';
-		if (name.includes('api')) return '&#128268;';
-		if (name.includes('skill')) return '&#127919;';
-		return '&#128193;';
+		if (name.includes('mcp')) return '⚡';
+		if (name.includes('web') || name.includes('frontend')) return '🌐';
+		if (name.includes('python')) return '🐍';
+		if (name.includes('api')) return '🔍';
+		if (name.includes('skill')) return '⭐';
+		return '📁';
 	}
 </script>
 
 <aside
-	class="flex flex-col shrink-0 border-r border-border transition-all duration-200 overflow-hidden"
-	class:w-64={!collapsed}
-	class:w-12={collapsed}
-	style:background="var(--color-sidebar-bg)"
+	class="flex flex-col shrink-0 transition-all duration-300 ease-out overflow-hidden h-full py-4 {collapsed ? 'w-16' : 'w-72'}"
 >
-	<div class="flex items-center gap-2 px-4 py-3 border-b border-border">
+	<div class="px-4 {collapsed ? 'px-2' : 'px-5'} mb-3">
 		<button
-			class="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+			class="w-full p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-all"
 			onclick={() => collapsed = !collapsed}
 			aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
 		>
-			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-				{#if collapsed}
-					<path d="m9 18 6-6-6-6"/>
-				{:else}
-					<path d="m15 18-6-6 6-6"/>
-				{/if}
+			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto transition-transform duration-300 {collapsed ? 'rotate-180' : ''}">
+				<path d="m9 18 6-6-6-6"/>
 			</svg>
 		</button>
-		{#if !collapsed}
-			<span class="text-xs font-medium text-muted-foreground uppercase tracking-wider">Projects</span>
-			<span class="ml-auto text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{store.projects.length}</span>
-		{/if}
 	</div>
 
-	<div class="flex-1 overflow-y-auto py-1">
-		{#if store.isLoading && store.projects.length === 0}
-			<div class="px-4 py-5 text-xs text-muted-foreground">Loading...</div>
+	{#if !collapsed}
+		<div class="px-5 mb-2">
+			<span class="text-xs font-medium text-muted-foreground uppercase tracking-wider">Projects</span>
+		</div>
+	{/if}
+
+	<div class="flex-1 overflow-y-auto px-3 space-y-1">
+		{#if store.projectsLoading && store.projects.length === 0}
+			<div class="px-4 py-8 text-xs text-muted-foreground text-center">Loading projects list...</div>
 		{:else}
 			{#each store.projects as project}
 				<button
-					class="flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors hover:bg-muted/60"
-					class:active-project={store.selectedProject?.id === project.id}
+					class="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 relative {store.selectedProject?.id === project.id ? 'bg-muted shadow-sm' : 'hover:bg-muted/60'}"
 					onclick={() => selectProject(project)}
 				>
-					<span class="text-base shrink-0">{@html getProjectIcon(project.name)}</span>
-					{#if !collapsed}
-						<div class="flex-1 min-w-0">
-							<div class="text-xs truncate" class:font-medium={store.selectedProject?.id === project.id}>
-								{project.name}
+					<div class="flex items-center gap-3">
+						<span class="text-base shrink-0 opacity-80">{@html getProjectIcon(project.name)}</span>
+						{#if !collapsed}
+							<div class="flex-1 min-w-0">
+								<div class="text-sm truncate {store.selectedProject?.id === project.id ? 'font-medium' : ''}">
+									{project.name}
+								</div>
+								<div class="text-xs text-muted-foreground mt-0.5">
+									{project.conversationCount} · {formatDate(project.lastActivity)}
+								</div>
 							</div>
-							<div class="text-[10px] text-muted-foreground mt-0.5">
-								{project.conversationCount} conv &middot; {formatDate(project.lastActivity)}
-							</div>
-						</div>
-					{/if}
+							{#if store.selectedProject?.id === project.id}
+								<ProjectActions {project} />
+							{/if}
+						{/if}
+					</div>
 				</button>
 			{/each}
 		{/if}
 	</div>
 
 	{#if !collapsed}
-		<div class="px-4 py-2.5 border-t border-border">
-			<span class="text-[10px] text-muted-foreground">~/.claude/projects/</span>
+		<div class="px-5 pt-4 mt-2 border-t border-border/50">
+			<span class="text-xs text-muted-foreground/70 font-mono">~/.claude/projects/</span>
 		</div>
 	{/if}
 </aside>
-
-<style>
-	.active-project {
-		background: var(--color-sidebar-active);
-		font-weight: 500;
-	}
-</style>
