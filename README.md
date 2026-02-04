@@ -16,7 +16,7 @@ A modern web interface for browsing and analyzing your Claude Code conversation 
 
 ## Requirements
 
-- **Node.js** 18+ or **Bun**
+- **Bun** 1.0+
 - **ripgrep** (`rg`) - for fast full-text search
   - macOS: `brew install ripgrep`
   - Linux: `apt install ripgrep` or `dnf install ripgrep`
@@ -33,8 +33,6 @@ cd claude-history-browser
 
 2. Install dependencies:
 ```sh
-npm install
-# or
 bun install
 ```
 
@@ -50,8 +48,6 @@ cp .env.example .env
 
 Start the development server:
 ```sh
-npm run dev
-# or
 bun run dev
 ```
 
@@ -61,9 +57,6 @@ The app will be available at `http://localhost:5181`
 
 Build and run in production mode:
 ```sh
-npm run build
-npm run preview
-# or
 bun run build
 bun run preview
 ```

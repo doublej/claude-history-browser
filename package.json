@@ -28,6 +28,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
 	},
+	"packageManager": "bun@1.0.0",
 	"devDependencies": {
 		"@internationalized/date": "^3.10.0",
 		"@sveltejs/adapter-auto": "^7.0.0",
